@@ -2282,9 +2282,10 @@ function getPendingTransactions(txnData){
       mode:              mode,
       amount:            amount,
       counterparty:      counterparty,
-      // For a message the reader could not understand ("NEEDS REVIEW: ..."), also send the bank's own text so the person can see what the
-      // payment actually was (shown small in the Pending card). Empty for every normal payment. Own data, own phone; cut to 400 characters.
-      rawSms:            /^NEEDS REVIEW/i.test(String(counterparty)) ? String(data[i][10] || "").slice(0, 400) : "",
+      // The bank's own SMS text, so the person can check whether it really is a transaction (owner's ask 2026-12-08: "a preview of
+      // each sms"). Sent for every row now, not only "NEEDS REVIEW" ones. Manual entries store "-" here, so they get "". Own data,
+      // own phone; cut to 400 characters.
+      rawSms:            (function (t) { t = String(t || "").trim(); return t === "-" ? "" : t.slice(0, 400); })(data[i][10]),
       suggestedCategory: suggestedCategory,
       // Need/Want/Saving guess — null means "don't show a default" (credit,
       // a debt-settlement category, or an unrecognized merchant). See

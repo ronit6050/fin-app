@@ -1094,6 +1094,11 @@
     .home-updated { margin-top: 10px; font-size: 0.72rem; color: var(--text-muted); text-align: right; }
     .pl-rawsms { margin: 8px 0 4px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-inset); color: var(--text-secondary);
       font-size: 0.8rem; line-height: 1.4; word-break: break-word; }
+    /* Tap-to-open bank message on normal Pending cards (2026-12-08) */
+    .pl-rawsms-wrap { margin: 6px 0 2px; }
+    .pl-rawsms-wrap > summary { cursor: pointer; font-size: 0.8rem; color: var(--color-primary); list-style: none; padding: 4px 0; }
+    .pl-rawsms-wrap > summary::-webkit-details-marker { display: none; }
+    .pl-rawsms-wrap[open] > summary { color: var(--text-muted); }
     .pl-rawsms > span { display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
     .runway-title { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.5px; margin: 4px 0 2px; line-height: 1.2; }
     .runway-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-on-hero) 28%, transparent); margin: 12px 0 5px; }
@@ -6871,8 +6876,8 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && finOnbOpen) finOnbClose(); });
     document.getElementById("finOnbReplay").addEventListener("click", function () { finOnbStart(friendMode ? "friend" : "full"); });
 
-    const APP_VERSION = "2026-11-20-01";
-    const APP_CHANGELOG = "Card bill now matches your statement: set the statement closing day in Settings (HDFC card 8132 closes on the 19th), and refunds put back on the card now lower the bill. Before that: Debts is rebuilt: two big numbers (You owe / Owed to you) and one list with one row per person, shared bills and loans added together. No more Move to a friend balance. Tap a person to see their loans and history; due dates only for money you owe. Before that: A monthly bill like electricity no longer makes Home say you passed your usual day: it stays in the total, but the comparison uses day-to-day spending only. Home no longer says money runs out today when its balance count has drifted: it asks you to confirm your bank balance instead. Messages the app could not read now say so in plain words and show the bank’s own text. New: a Not income choice for a friend’s payback or a refund, Hide amounts (Settings), an Updated-at line on Home, a short summary on the 1st of each month, more complete Export data (waiting payments, all cash, savings, investments), a tidier Analysis header (whole rupees) and a more compact More menu. Before that: The new look is now the only look (the preview switch in Settings is gone). Before that: More > Export data downloads your payments, cash and debts as Excel, PDF or CSV. Before that: Everything now runs on our own new server only; the old Google Apps Script server is no longer used, so a Google sign-in problem there can never stop alerts or saves again. If the server is busy you will see a clear message and nothing is half-saved. Before that, the app now quietly renews your Google sign-in before it runs out, so you are no longer thrown out or shown sign-in errors after an hour. Before that, New Planner: a top card tells you how much you can still spend this month and per day (with a today-pace line), a money map shows where your income goes, one tap sets up the whole month from your own spending, and gentle nudges warn you before a category goes over. Before that, Home: Spent today is now its own card that turns green, amber or red depending on how today compares with your usual day, with today's top categories and a 7-day bar chart; Where it's going is now a colour ring with your top three categories. History now lives right under Pending: one tab shows what needs a note and every past payment (search, filters, tap a row to edit). The separate History tile in More is gone. You can now delete a cash entry (open it, then Delete entry). New Cash screen: wallet card with how many days your cash lasts, quick Spent / Received / ATM buttons, one-tap repeat of your usual spends, a month summary, entries grouped by day, and a keypad for adding. Before that, Card Coach: Home and the card screen now show how much is safe to put on your card, what is on it, and a simple plan for the next bill. You can set a limit for wants on the card. Also new: mark a payment as a Fixed bill (like a mess subscription) to keep it out of your daily average; Avg/day now divides by every day of the month so far.";
+    const APP_VERSION = "2026-12-08-01";
+    const APP_CHANGELOG = "Every Pending payment now has \"Show the bank's message\": tap it to read the bank's own SMS and check whether it is a real transaction. Before that: Card bill now matches your statement: set the statement closing day in Settings (HDFC card 8132 closes on the 19th), and refunds put back on the card now lower the bill. Before that: Debts is rebuilt: two big numbers (You owe / Owed to you) and one list with one row per person, shared bills and loans added together. No more Move to a friend balance. Tap a person to see their loans and history; due dates only for money you owe. Before that: A monthly bill like electricity no longer makes Home say you passed your usual day: it stays in the total, but the comparison uses day-to-day spending only. Home no longer says money runs out today when its balance count has drifted: it asks you to confirm your bank balance instead. Messages the app could not read now say so in plain words and show the bank’s own text. New: a Not income choice for a friend’s payback or a refund, Hide amounts (Settings), an Updated-at line on Home, a short summary on the 1st of each month, more complete Export data (waiting payments, all cash, savings, investments), a tidier Analysis header (whole rupees) and a more compact More menu. Before that: The new look is now the only look (the preview switch in Settings is gone). Before that: More > Export data downloads your payments, cash and debts as Excel, PDF or CSV. Before that: Everything now runs on our own new server only; the old Google Apps Script server is no longer used, so a Google sign-in problem there can never stop alerts or saves again. If the server is busy you will see a clear message and nothing is half-saved. Before that, the app now quietly renews your Google sign-in before it runs out, so you are no longer thrown out or shown sign-in errors after an hour. Before that, New Planner: a top card tells you how much you can still spend this month and per day (with a today-pace line), a money map shows where your income goes, one tap sets up the whole month from your own spending, and gentle nudges warn you before a category goes over. Before that, Home: Spent today is now its own card that turns green, amber or red depending on how today compares with your usual day, with today's top categories and a 7-day bar chart; Where it's going is now a colour ring with your top three categories. History now lives right under Pending: one tab shows what needs a note and every past payment (search, filters, tap a row to edit). The separate History tile in More is gone. You can now delete a cash entry (open it, then Delete entry). New Cash screen: wallet card with how many days your cash lasts, quick Spent / Received / ATM buttons, one-tap repeat of your usual spends, a month summary, entries grouped by day, and a keypad for adding. Before that, Card Coach: Home and the card screen now show how much is safe to put on your card, what is on it, and a simple plan for the next bill. You can set a limit for wants on the card. Also new: mark a payment as a Fixed bill (like a mess subscription) to keep it out of your daily average; Avg/day now divides by every day of the month so far.";
 
     // NOTE: this used to run immediately here, before sign-in even happens —
     // that was a real bug (it could pop up over the login screen, before you'd
@@ -9316,7 +9321,10 @@
             financialEvent: null, financialEventName: null, suggestedFinancialEvent: t.sugFE || null, suggestedFinancialEventName: t.sugFEName || null,
             financialEventConfident: false, suggestedInvestmentInstrument: null, investmentInstrumentConfident: false, investmentInstrumentLooksNew: false,
             ready: ready, readyWhy: ready ? "You noted “" + t.suggestedNote + "” for " + t.counterparty + " the last 4 times" : "",
-            duplicateOf: duplicateOf
+            duplicateOf: duplicateOf,
+            // A made-up bank SMS so Demo Mode shows the "Show the bank's message" preview too (pretend text, no real data).
+            rawSms: (t.type === "credit" ? "Rs." + t.amount + " credited to your A/c XX1234 by " : "Sent Rs." + t.amount + " From " + t.bank + " Bank A/C *1234 To ") +
+              (t.counterparty || "UPI") + " on " + demoFmtDateLong(t.date) + ". Not you? Call the bank."
           };
         });
     }
@@ -13176,6 +13184,7 @@
       }
       card._pcValues = pcValues;
 
+      let pcSmsOpen = false;
       function renderCompact() {
         const credit = txn.type === "credit";
         const dup = hpIsDup(txn);
@@ -13202,7 +13211,18 @@
           if (chips.length) h += '<div class="pc-chips">' + chips.join("") + '</div>';
           if (hpIsReady(txn) && txn.readyWhy) h += '<div class="pc-why">' + escapeHtml(txn.readyWhy) + '</div>';
         }
+        // Tap-to-open preview of the bank's own SMS (2026-12-08), so the person can see whether it really is a
+        // transaction without opening the full form. pcSmsOpen remembers the open state across re-renders.
+        if (txn.rawSms) {
+          h += '<details class="pl-rawsms-wrap"' + (pcSmsOpen ? " open" : "") + '><summary>' + (pcSmsOpen ? "Hide" : "Show") +
+            ' the bank\'s message</summary><div class="pl-rawsms">' + escapeHtml(txn.rawSms) + '</div></details>';
+        }
         pcTop.innerHTML = h;
+        const pcSmsEl = pcTop.querySelector(".pl-rawsms-wrap");
+        if (pcSmsEl) pcSmsEl.addEventListener("toggle", function () {
+          pcSmsOpen = pcSmsEl.open;
+          pcSmsEl.querySelector("summary").textContent = (pcSmsOpen ? "Hide" : "Show") + " the bank's message";
+        });
         pcConfirm.textContent = hpIsReady(txn) ? "Confirm" : "Add details";
         if (dup) {
           pcTop.querySelector(".pc-keep").addEventListener("click", function () {

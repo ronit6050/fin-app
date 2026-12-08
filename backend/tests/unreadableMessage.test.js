@@ -21,7 +21,8 @@ ok(helpers.isUnreadableWho("NEEDS REVIEW: x") && !helpers.isUnreadableWho("Zomat
 ok(/value="\$\{escapeHtml\(txn\.suggestedNote \|\| \(isUnreadableWho\(txn\.counterparty\) \? "" :/.test(html), "the Pending note starts empty for an unreadable message");
 ok(/\(d\.latest \|\| \[\]\)\.filter\(function \(t\) \{ return !isUnreadableWho\(t\.label\); \}\)/.test(html), "Home's Latest list leaves unreadable messages out");
 ok(/txn\.rawSms \? '<div class="pl-rawsms">/.test(html), "the Pending card shows the bank's own text");
-ok(/rawSms:\s+\/\^NEEDS REVIEW\/i\.test\(String\(counterparty\)\)/.test(pwa), "the server sends the text only for unreadable messages");
+ok(/rawSms:\s+\(function \(t\) \{ t = String\(t \|\| ""\)\.trim\(\); return t === "-" \? "" : t\.slice\(0, 400\); \}\)\(data\[i\]\[10\]\)/.test(pwa), "the server sends the bank's text for every row (not for manual entries)");
+ok(/if \(txn\.rawSms\) \{\s*h \+= '<details class="pl-rawsms-wrap"/.test(html), "the short Pending card offers the bank's text behind a tap");
 ok(/if \(r\.balanceUnknown\) \{[\s\S]{0,300}askForm\("Confirm your bank balance"/.test(html), "a drifted balance asks for the real one instead of claiming a run-out date");
 
 console.log(failed ? "FAILED: " + failed : "unreadableMessage: all passed");
