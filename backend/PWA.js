@@ -1453,6 +1453,9 @@ function getCCAdvisorData(txnData, cashData, monthTotals, ccBufferAmount){
       daysUntilDue: daysUntilDue,
       isOverdue: isOverdue,
       isPaid: outstandingPaid,
+      // Added 2026-12-11: part-payments used to be invisible (the screen kept showing the whole bill). Now the screen can say "paid X, Y left".
+      paidSoFar: Math.round(outstandingPaidTotal * 100) / 100,
+      remaining: Math.max(0, Math.round((outstandingSummary.total - outstandingPaidTotal) * 100) / 100),
       cardBreakdown: outstandingSummary.cardBreakdown,
       topCategories: outstandingSummary.topCategories
     },
