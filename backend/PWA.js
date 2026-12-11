@@ -1235,6 +1235,7 @@ function getCCAdvisorData(txnData, cashData, monthTotals, ccBufferAmount){
     const categoryTxns   = {};
     const cardTotals     = {};
     const allTxns        = [];
+    const countedRefunds = getCountedCardRefunds_(data, startDate, endDate);
 
     for(let i = 1; i < data.length; i++){
       const rawDate = data[i][0];
@@ -1250,6 +1251,7 @@ function getCCAdvisorData(txnData, cashData, monthTotals, ccBufferAmount){
       // Refunds put back on the card (a "credit" with a card mode) reduce the bill, exactly like on the real statement.
       // They lower the totals only; the category list and recent list still show real purchases.
       if(type === "credit" && mode.trim().startsWith("card") && amount > 0){
+        if(!countedRefunds[i]) continue;   // a refund of an older cycle's charge: the statement does not lower this bill with it
         total -= amount;
         cardTotals[mode.trim()] = (cardTotals[mode.trim()] || 0) - amount;
         continue;
@@ -2025,6 +2027,34 @@ function getOutstandingCCCycleWindow_(){
   };
 }
 
+// Which card refunds (credits) in a billing window really lower THAT window's bill. Added 2026-12-11 after comparing with the real
+// statements: HDFC lists a refund of an OLDER cycle's charge (e.g. the Rs 2 card-check charges, charged one cycle and returned the next)
+// as a credit against the previous balance, not as a reduction of this cycle's purchases. So a refund only counts when this same window
+// holds a purchase on the same card for the same amount (e.g. the 212 Instamart order and its 212 refund the next day).
+// Returns { <data row index>: true } for the refunds that count.
+function getCountedCardRefunds_(data, start, end){
+  const debitsLeft = {};
+  const credits = [];
+  for(let i = 1; i < data.length; i++){
+    const rawDate = data[i][0];
+    if(!rawDate) continue;
+    const d = new Date(rawDate);
+    if(isNaN(d.getTime()) || d < start || d > end) continue;
+    const type   = (data[i][3] || "").toString().toLowerCase();
+    const mode   = (data[i][4] || "").toString().toLowerCase().trim();
+    const amount = Number(data[i][5]) || 0;
+    if(!mode.startsWith("card") || !(amount > 0)) continue;
+    const key = mode + "|" + Math.round(amount * 100);
+    if(type === "debit") debitsLeft[key] = (debitsLeft[key] || 0) + 1;
+    else if(type === "credit") credits.push({ i: i, key: key });
+  }
+  const counted = {};
+  credits.forEach(function(c){
+    if(debitsLeft[c.key] > 0){ debitsLeft[c.key]--; counted[c.i] = true; }
+  });
+  return counted;
+}
+
 // Outstanding (most recently closed cycle) card spend, grouped PER
 // DISTINCT CARD — e.g. { "card 1264": 12345, "card 8132": 149 }. Added
 // 2026-09-05 as part of the two-card fix (see isCreditCardBillPayment's
@@ -2043,6 +2073,7 @@ function getOutstandingCCBillTotalsByCard(txnData){
   const data = txnData || dbSs_().getSheetByName("Transactions").getDataRange().getValues();
   const window = getOutstandingCCCycleWindow_();
   const totals = {};
+  const countedRefunds = getCountedCardRefunds_(data, window.start, window.end);
   for(let i = 1; i < data.length; i++){
     const rawDate = data[i][0];
     if(!rawDate) continue;
@@ -2053,7 +2084,7 @@ function getOutstandingCCBillTotalsByCard(txnData){
     const amount = Number(data[i][5]) || 0;
     if(type === "debit" && mode.startsWith("card") && amount > 0){
       totals[mode] = (totals[mode] || 0) + amount;
-    } else if(type === "credit" && mode.startsWith("card") && amount > 0){
+    } else if(type === "credit" && mode.startsWith("card") && amount > 0 && countedRefunds[i]){
       totals[mode] = (totals[mode] || 0) - amount;   // a refund on the card lowers that card's bill
     }
   }

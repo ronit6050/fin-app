@@ -40,13 +40,18 @@ const rows = [H,
   row(iso(w.start), "debit", "card 8132", 1000),               // first day of the cycle
   row(iso(day(w.start, 5)), "debit", "card 8132", 500),
   row(iso(w.end), "debit", "card 8132", 200),                  // last day of the cycle
-  row(iso(day(w.start, 6)), "credit", "card 8132", 212),       // a refund on the card
+  row(iso(day(w.start, 4)), "debit", "card 8132", 212),        // the purchase that gets refunded
+  row(iso(day(w.start, 6)), "credit", "card 8132", 212),       // a refund on the card (same amount as a purchase in this cycle)
   row(iso(day(w.start, 7)), "debit", "card 1264", 149),        // the other card
   row(iso(day(w.end, 1)), "debit", "card 8132", 999)           // next cycle
 ];
 let t = sb.getOutstandingCCBillTotalsByCard(rows);
-assert(Math.abs(t["card 8132"] - (1000 + 500 + 200 - 212)) < 0.001, "card 8132 bill = charges in its cycle minus the refund (" + t["card 8132"] + ")");
+assert(Math.abs(t["card 8132"] - (1000 + 500 + 200 + 212 - 212)) < 0.001, "card 8132 bill = charges in its cycle minus the refund (" + t["card 8132"] + ")");
 assert(t["card 1264"] === 149, "the other card keeps its own separate total");
+
+// 2026-12-11: a refund whose purchase was in an OLDER cycle (e.g. Rs 2 card checks) is a credit on the previous balance on the real statement
+t = sb.getOutstandingCCBillTotalsByCard([H, row(iso(w.start), "debit", "card 1264", 149), row(iso(w.start), "credit", "card 1264", 2), row(iso(w.start), "credit", "card 1264", 2)]);
+assert(t["card 1264"] === 149, "refunds with no matching purchase in this cycle do not lower the bill (" + t["card 1264"] + ")");
 
 // a card whose refunds cancel everything has no bucket at all
 t = sb.getOutstandingCCBillTotalsByCard([H, row(iso(w.start), "debit", "card 8132", 50), row(iso(w.start), "credit", "card 8132", 50)]);

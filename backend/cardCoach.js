@@ -538,11 +538,13 @@ function cardCoachOutstanding_(txnData, today){
   var total = 0;
   cardCoachSwipes_(txnData).forEach(function(s){ if(cardCoachInWindow_(s, w.start, w.end)) total += s.amount; });
   // Refunds put back on the card in that cycle lower the bill (same as the statement and CC Advisor).
+  var countedRefunds = (typeof getCountedCardRefunds_ === "function") ? getCountedCardRefunds_(txnData, w.start, w.end) : null;
   for(var i = 1; i < txnData.length; i++){
     var r = txnData[i];
     if(!r[0]) continue;
     var d = new Date(r[0]);
     if(isNaN(d.getTime()) || d < w.start || d > w.end) continue;
+    if(countedRefunds && !countedRefunds[i]) continue;
     var amt = Number(r[5]) || 0;
     if((r[3] || "").toString().toLowerCase() === "credit" && (r[4] || "").toString().toLowerCase().trim().indexOf("card") === 0 && amt > 0) total -= amt;
   }
