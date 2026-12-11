@@ -43,7 +43,7 @@ var V2_WRITE_ACTIONS_ = [
   "deleteSavingsEntry", "addSavingsGoal", "updateSavingsGoal", "setPrioritySavingsGoal", "markSavingsGoalDone",
   "purchaseSavingsGoal", "addInvestmentInstrument", "logInvestment", "updateInvestment", "saveInvestmentHolding", "recordInvestmentSale", "deleteInvestmentEntry", "startInvestmentsFresh", "removeInvestmentHolding",
   "addCashEntry", "addManualTransaction", "updateCashEntry", "deleteCashEntry", "insertReconciledTransactions",
-  "fixCreditCardTransactionMode", "updateSettings", "saveBudgets", "saveRunwayBalance"
+  "fixCreditCardTransactionMode", "updateSettings", "saveBudgets", "saveRunwayBalance", "addCardBillCredit"
 ];
 
 // Builds the Home screen exactly as the app's own "getDashboard" action would

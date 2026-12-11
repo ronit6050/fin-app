@@ -371,6 +371,11 @@ function pwaDispatch_(data, verified){
     return jsonResponse(updateSettings(data.settings));
   }
 
+  // Added 2026-12-11: money that cleared a card bill without leaving the bank (CRED coins/cashback, a reward voucher).
+  if(data.action === "addCardBillCredit"){
+    return jsonResponse(addCardBillCredit(data.amount, data.note));
+  }
+
   if(data.action === "saveRunwayBalance"){
     return jsonResponse(saveRunwayBalance(data.amount));
   }
@@ -2093,10 +2098,41 @@ function getOutstandingCCBillTotalsByCard(txnData){
   return totals;
 }
 
+// Points / cashback / vouchers used to clear part of a card bill (e.g. CRED coins): the bank never sees a payment for that part, so the
+// owner records it here (the card advisor's "Paid with points or cashback" link). Stored as a small JSON list in the person's settings.
+function readCardBillCredits_(){
+  try{
+    const raw = dbProps_().getProperty("CC_BILL_CREDITS");
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  }catch(e){ return []; }
+}
+// Total of the recorded credits dated after the bill closed (cycleEnd), i.e. meant for that bill.
+function getCardBillCreditsAfter_(cycleEnd){
+  let sum = 0;
+  readCardBillCredits_().forEach(function(c){
+    const d = new Date(c.date);
+    if(!isNaN(d.getTime()) && d > cycleEnd && Number(c.amount) > 0) sum += Number(c.amount);
+  });
+  return sum;
+}
+function addCardBillCredit(amount, note){
+  try{
+    const n = Math.round(Number(amount) * 100) / 100;
+    if(!isFinite(n) || n <= 0 || n > 100000) return { ok: false, error: "Enter an amount between 1 and 1,00,000." };
+    const list = readCardBillCredits_();
+    list.push({ date: new Date().toISOString(), amount: n, note: String(note || "").slice(0, 60) });
+    dbProps_().setProperty("CC_BILL_CREDITS", JSON.stringify(list.slice(-24)));
+    return { ok: true };
+  }catch(err){
+    return { ok: false, error: err.toString() };
+  }
+}
+
 // Adds up every real credit-card-bill-payment debit dated after the closed bill's close date (cycleEnd). Moved out of getCCAdvisorData
 // (2026-10-18) so Card Coach (cardCoach.js) uses EXACTLY the same "was the bill paid" detection. The caller compares the sum with the bill.
 function getOutstandingCCPaidTotal_(data, cycleEnd){
-  let paidTotal = 0;
+  let paidTotal = getCardBillCreditsAfter_(cycleEnd);
   for(let i = 1; i < data.length; i++){
     const rawDate = data[i][0];
     if(!rawDate) continue;
