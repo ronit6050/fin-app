@@ -262,6 +262,8 @@ function buildRunwayForDashboard_(txnData, month, cc){
     var obligations = runwayObligationsWithSips_(feSheet ? computeObligationStatuses_(feSheet.getDataRange().getValues(), txnData, today) : []);
     var settings = getSettings();
     var ccAhead = (cc && cc.outstanding && !cc.outstanding.isPaid) ? (Number(cc.outstanding.amount) || 0) : 0;
+    // Part-paid bill (2026-12-11): Home should list only what is still left, not the whole bill again.
+    if(ccAhead > 0 && cc.outstanding.paidSoFar > 0 && cc.outstanding.remaining > 0) ccAhead = Number(cc.outstanding.remaining);
     return computeRunway_({
       txnData: txnData, today: today, now: new Date(),
       checkpoint: getRunwayCheckpoint_(),
